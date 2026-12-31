@@ -136,24 +136,27 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
     >
       <span data-settings-dialog="layout-viewer" />
       <List>
-        <Item data-setting-target="settings.components.verge.layout.fields.preferSystemTitlebar">
-          <ListItemText
-            primary={t(
-              'settings.components.verge.layout.fields.preferSystemTitlebar',
-            )}
-          />
-          <GuardState
-            value={decorated}
-            valueProps="checked"
-            onCatch={onError}
-            onFormat={switchChangeValue}
-            onChange={async () => {
-              await toggleDecorations()
-            }}
-          >
-            <Switch edge="end" />
-          </GuardState>
-        </Item>
+        {/* Linux 使用自绘标题栏；运行期切换系统标题栏在 Wayland 下不生效（会隐藏自绘按钮），故隐藏该开关。 */}
+        {OS !== 'linux' && (
+          <Item data-setting-target="settings.components.verge.layout.fields.preferSystemTitlebar">
+            <ListItemText
+              primary={t(
+                'settings.components.verge.layout.fields.preferSystemTitlebar',
+              )}
+            />
+            <GuardState
+              value={decorated}
+              valueProps="checked"
+              onCatch={onError}
+              onFormat={switchChangeValue}
+              onChange={async () => {
+                await toggleDecorations()
+              }}
+            >
+              <Switch edge="end" />
+            </GuardState>
+          </Item>
+        )}
 
         <Item data-setting-target="settings.components.verge.layout.fields.trafficGraph">
           <ListItemText
