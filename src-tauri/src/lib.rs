@@ -120,9 +120,18 @@ mod app_init {
     /// Setup window state management
     pub fn setup_window_state(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         logging!(debug, Type::Setup, "初始化窗口状态管理...");
+        // Linux 默认使用自绘标题栏（见 resolve/window.rs 的 DEFAULT_DECORATIONS=false）。
+        // 旧版本遗留的 window_state.json 里可能保存了 decorated=true：恢复它会让前端误以为
+        // 已有系统标题栏而隐藏自绘按钮，但在 Wayland 下运行期恢复装饰并不会真正显示系统标题栏，
+        // 窗口会完全没有最小化/最大化/关闭按钮。因此 Linux 不恢复也不保存 decorations 状态。
+        #[cfg(target_os = "linux")]
+        let state_flags =
+            tauri_plugin_window_state::StateFlags::default() & !tauri_plugin_window_state::StateFlags::DECORATIONS;
+        #[cfg(not(target_os = "linux"))]
+        let state_flags = tauri_plugin_window_state::StateFlags::default();
         let window_state_plugin = tauri_plugin_window_state::Builder::new()
             .with_filename(files::WINDOW_STATE)
-            .with_state_flags(tauri_plugin_window_state::StateFlags::default())
+            .with_state_flags(state_flags)
             .build();
         app.handle().plugin(window_state_plugin)?;
         Ok(())

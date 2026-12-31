@@ -229,6 +229,19 @@
   }
 }
 
+// Linux 使用自绘标题栏时，把窗口控制按钮放在左上角（与 GNOME 的 button-layout 习惯一致）。
+.linux {
+  &.layout {
+    .the_titlebar {
+      justify-content: flex-start;
+
+      &-drag-region {
+        order: 1;
+      }
+    }
+  }
+}
+
 .macos {
   &.layout {
     .the_titlebar {
